@@ -36,7 +36,7 @@ export const createUser = async (req: Request, res: Response) => {
     await newUser.save();
 
     // utils function to generate token
-    const token = generateJWTToken(newUser);
+    const token = generateJWTToken(newUser.toObject());
 
     // setting token to the browser cookie for authentication
     await setCookie(token, res);
@@ -95,6 +95,38 @@ export const currentUser = async (req: Request, res: Response) => {
   } catch (error) {
     console.log(__filename, error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const signOut = async (req: Request, res: Response) => {
+  try {
+    // 🔥 3. Clear cookie
+    res.clearCookie("auth_token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
+    });
+
+    return res.json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error: any) {
+    console.error("Logout error:", error.message);
+
+    // Cookie may be invalid or expired → still clear it
+    res.clearCookie("auth_token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out (token expired or invalid",
+    });
   }
 };
 

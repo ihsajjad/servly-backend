@@ -7,6 +7,7 @@ import {
   createUser,
   currentUser,
   loginUser,
+  signOut,
 } from "../controllers/user.controllers";
 import { upload } from "../lib/utils";
 import { validateToken } from "../middlewares/validateToken.middleware";
@@ -23,3 +24,4 @@ userRoutes.post(
 );
 
 userRoutes.post("/sign-in", loginDataValidator, loginUser);
+userRoutes.post("/sign-out", signOut);
