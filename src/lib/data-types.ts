@@ -1,4 +1,7 @@
+import { Types } from "mongoose";
+
 export type UserRoleType = "CUSTOMER" | "PROVIDER" | "ADMIN";
+
 export type UserType = {
   avatar?: string;
   name: string;
@@ -6,3 +9,38 @@ export type UserType = {
   password?: string;
   role: UserRoleType;
 };
+
+export type ProviderApplicationInput = {
+  bio: string;
+  skills: string[];
+  experienceYears: number;
+  hourlyRate?: number;
+  city: string;
+  address?: string;
+  nidNumber: string;
+  /** uploaded via multipart/form-data */
+  nidImage: File;
+  /** optional */
+  certificate?: File | null;
+};
+
+export type ProviderStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+
+export interface ProviderProfile extends Document {
+  _id: Types.ObjectId;
+  userId: Types.ObjectId;
+  bio?: string;
+  skills: string[];
+  experienceYears: number;
+  hourlyRate?: number;
+  city: string;
+  address?: string;
+  nidNumber: string;
+  nidImageUrl: string;
+  certificateUrl?: string;
+  status: ProviderStatus;
+  ratingAvg: number;
+  totalReviews: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
