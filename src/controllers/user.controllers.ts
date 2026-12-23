@@ -29,3 +29,32 @@ export const createUser = async (req: Request, res: Response) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+// user login
+export const loginUser = async (req: Request, res: Response) => {
+  const isOk = inputValidator(req, res);
+  if (!isOk) return;
+
+  try {
+    const user = await UserModel.findOne({ email: req.body.email });
+    if (!user)
+      return res
+        .status(400)
+        .json({ success: false, message: "Email or Password doesn't match!" });
+
+    const isMatchedPassword = await bcrypt.compare(
+      req.body.password,
+      user.password as string,
+    );
+
+    if (!isMatchedPassword)
+      return res
+        .status(400)
+        .json({ success: false, message: "Email or Password doesn't match!" });
+
+    res.json({ success: true, message: "User login successfull" });
+  } catch (error) {
+    console.log(__filename, error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};

@@ -1,7 +1,11 @@
 import { Router } from "express";
-import { userDataValidator } from "../middlewares/inputValidator.middlewares";
-import { createUser } from "../controllers/user.controllers";
+import {
+  loginDataValidator,
+  userDataValidator,
+} from "../middlewares/inputValidator.middlewares";
+import { createUser, loginUser } from "../controllers/user.controllers";
 
 export const userRoutes = Router();
 
 userRoutes.post("/", userDataValidator, createUser);
+userRoutes.post("/login", loginDataValidator, loginUser);
