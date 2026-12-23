@@ -20,6 +20,7 @@ import { v2 as cloudinary } from "cloudinary";
 /* ROUTE IMPORTS*/
 import mongoose from "mongoose";
 import { userRoutes } from "./routes/user.routes";
+import { providerRoutes } from "./routes/provider.routes";
 
 /* CONFIGURATIONS*/
 dotenv.config();
@@ -72,6 +73,7 @@ cloudinary.config({
 
 /* ROUTES */
 app.use("/api/user", userRoutes);
+app.use("/api/provider", providerRoutes);
 
 /* SERVER */
 const port = process.env.PORT || 5000;

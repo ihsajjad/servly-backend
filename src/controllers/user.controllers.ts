@@ -13,7 +13,7 @@ export const createUser = async (req: Request, res: Response) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const userData: UserType = {
+    const userData: Partial<UserType> = {
       name,
       email,
       password: hashedPassword,

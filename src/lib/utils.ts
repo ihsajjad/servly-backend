@@ -38,9 +38,27 @@ export async function uploadProfile(file: any) {
 }
 
 export const generateJWTToken = (userData: UserType) => {
+  delete userData.password;
   const token = jwt.sign(userData, process.env.JWT_SECRET_KEY as string, {
     expiresIn: "1d",
   });
 
   return token;
 };
+
+export function parseSkills(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.map(String).filter(Boolean);
+  if (typeof raw !== "string") return [];
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
+  } catch {
+    // not JSON — fall through to comma split
+  }
+  return trimmed
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
