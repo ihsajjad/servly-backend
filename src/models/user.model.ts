@@ -3,6 +3,7 @@ import { UserType } from "../lib/data-types";
 
 const UserSchema = new mongoose.Schema<UserType>(
   {
+    avatar: { type: String },
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String },

@@ -4,8 +4,14 @@ import {
   userDataValidator,
 } from "../middlewares/inputValidator.middlewares";
 import { createUser, loginUser } from "../controllers/user.controllers";
+import { upload } from "../lib/utils";
 
 export const userRoutes = Router();
 
-userRoutes.post("/", userDataValidator, createUser);
-userRoutes.post("/login", loginDataValidator, loginUser);
+userRoutes.post(
+  "/sign-up",
+  upload.single("avatar"),
+  userDataValidator,
+  createUser,
+);
+userRoutes.post("/sign-in", loginDataValidator, loginUser);
