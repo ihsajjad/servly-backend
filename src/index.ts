@@ -15,6 +15,7 @@ import express from "express";
 import helmet from "helmet";
 import path from "path";
 import cookieParser from "cookie-parser";
+import { v2 as cloudinary } from "cloudinary";
 
 /* ROUTE IMPORTS*/
 import mongoose from "mongoose";
@@ -61,6 +62,12 @@ mongoose
   .catch((err) =>
     console.error(`${process.env.DB_NAME} connection error:`, err),
   );
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_SECRET_KEY,
+});
 
 /* ROUTES */
 app.use("/api/user", userRoutes);
