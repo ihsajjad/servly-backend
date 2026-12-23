@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import cloudinary from "cloudinary";
 import multer from "multer";
+import jwt from "jsonwebtoken";
+import { UserType } from "./data-types";
 
 export function inputValidator(req: Request, res: Response): boolean {
   const errors = validationResult(req);
@@ -34,3 +36,11 @@ export async function uploadProfile(file: any) {
 
   return fileUrl.secure_url;
 }
+
+export const generateJWTToken = (userData: UserType) => {
+  const token = jwt.sign(userData, process.env.JWT_SECRET_KEY as string, {
+    expiresIn: "1d",
+  });
+
+  return token;
+};

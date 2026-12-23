@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { inputValidator, uploadProfile } from "../lib/utils";
+import { generateJWTToken, inputValidator, uploadProfile } from "../lib/utils";
 import { UserType } from "../lib/data-types";
 import UserModel from "../models/user.model";
 import bcrypt from "bcryptjs";
@@ -35,6 +35,12 @@ export const createUser = async (req: Request, res: Response) => {
     const newUser = new UserModel(userData);
     await newUser.save();
 
+    // utils function to generate token
+    const token = generateJWTToken(newUser);
+
+    // setting token to the browser cookie for authentication
+    await setCookie(token, res);
+
     res.json({
       success: true,
       message: "Account created successfully",
@@ -52,7 +58,7 @@ export const loginUser = async (req: Request, res: Response) => {
   if (!isOk) return;
 
   try {
-    const user = await UserModel.findOne({ email: req.body.email });
+    const user = await UserModel.findOne({ email: req.body.email }).lean();
     if (!user)
       return res
         .status(400)
@@ -68,9 +74,30 @@ export const loginUser = async (req: Request, res: Response) => {
         .status(400)
         .json({ success: false, message: "Email or Password doesn't match!" });
 
-    res.json({ success: true, message: "User login successfull" });
+    // utils function to generate token
+    const token = generateJWTToken(user);
+
+    // setting token to the browser cookie for authentication
+    await setCookie(token, res);
+
+    res.json({ success: true, message: "User login successfull", data: user });
   } catch (error) {
     console.log(__filename, error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+async function setCookie(token: string, res: Response) {
+  const expiresIn = 1 * 24 * 60 * 60 * 1000; // 10 days
+
+  const isProd = process.env.NODE_ENV === "production";
+
+  res.cookie("auth_token", token, {
+    httpOnly: true,
+    secure: isProd, // production → true | local → false
+    sameSite: isProd ? "none" : "lax", // production → none | local → lax
+    domain: isProd ? process.env.BASE_CLIENT : "",
+    maxAge: expiresIn,
+    path: "/",
+  });
+}
