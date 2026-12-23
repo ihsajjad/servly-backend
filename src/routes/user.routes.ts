@@ -3,11 +3,17 @@ import {
   loginDataValidator,
   userDataValidator,
 } from "../middlewares/inputValidator.middlewares";
-import { createUser, loginUser } from "../controllers/user.controllers";
+import {
+  createUser,
+  currentUser,
+  loginUser,
+} from "../controllers/user.controllers";
 import { upload } from "../lib/utils";
 import { validateToken } from "../middlewares/validateToken.middleware";
 
 export const userRoutes = Router();
+
+userRoutes.get("/me", validateToken, currentUser);
 
 userRoutes.post(
   "/sign-up",

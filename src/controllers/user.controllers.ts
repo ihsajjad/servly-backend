@@ -87,6 +87,17 @@ export const loginUser = async (req: Request, res: Response) => {
   }
 };
 
+// get current user
+export const currentUser = async (req: Request, res: Response) => {
+  try {
+    const user = req.user;
+    res.json({ success: true, message: "Got current user", data: user });
+  } catch (error) {
+    console.log(__filename, error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 async function setCookie(token: string, res: Response) {
   const expiresIn = 1 * 24 * 60 * 60 * 1000; // 10 days
 
