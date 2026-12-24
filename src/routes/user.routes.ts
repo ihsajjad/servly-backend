@@ -4,6 +4,7 @@ import {
   userDataValidator,
 } from "../middlewares/inputValidator.middlewares";
 import {
+  changeBlockStatus,
   changeUserRole,
   createUser,
   currentUser,
@@ -31,3 +32,4 @@ userRoutes.post("/sign-in", loginDataValidator, loginUser);
 userRoutes.post("/sign-out", signOut);
 
 userRoutes.put("/change-role", validateToken, changeUserRole);
+userRoutes.put("/change-isblock", validateToken, changeBlockStatus);
