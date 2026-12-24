@@ -110,36 +110,16 @@ export const providerInputValidator = [
     .withMessage("NID number must be between 5 and 30 characters"),
 
   // Files are on req.files, not req.body — check them here
-  check("nidImage").custom((_value, { req }) => {
-    const files = req.files as
-      | { [field: string]: Express.Multer.File[] }
-      | undefined;
-    const nid = files?.nidImage?.[0];
-    if (!nid) throw new Error("NID image is required");
-    if (!nid.mimetype.startsWith("image/")) {
-      throw new Error("NID image must be an image file");
-    }
-    if (nid.size > 5 * 1024 * 1024) {
-      throw new Error("NID image must be under 5MB");
-    }
-    return true;
-  }),
+  check("nidImageUrl")
+    .trim()
+    .notEmpty()
+    .withMessage("NID Image Url number is required")
+    .isURL()
+    .withMessage("Invalid NID image Url"),
 
-  check("certificate").custom((_value, { req }) => {
-    const files = req.files as
-      | { [field: string]: Express.Multer.File[] }
-      | undefined;
-    const cert = files?.certificate?.[0];
-    if (!cert) return true; // optional
-    if (
-      !cert.mimetype.startsWith("image/") &&
-      cert.mimetype !== "application/pdf"
-    ) {
-      throw new Error("Certificate must be an image or PDF");
-    }
-    if (cert.size > 10 * 1024 * 1024) {
-      throw new Error("Certificate must be under 10MB");
-    }
-    return true;
-  }),
+  check("certificateUrl")
+    .trim()
+    .optional({ values: "null" })
+    .isURL()
+    .withMessage("Invalid NID image Url"),
 ];

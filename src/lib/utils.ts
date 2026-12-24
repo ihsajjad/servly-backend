@@ -27,7 +27,7 @@ export const upload = multer({
 });
 
 // uploading single image to the cloudinary
-export async function uploadProfile(file: any) {
+export async function uploadFile(file: any) {
   const b64 = Buffer.from(file.buffer).toString("base64");
   const dataURI = "data:" + file.mimetype + ";base64," + b64;
   const fileUrl = await cloudinary.v2.uploader.upload(dataURI, {

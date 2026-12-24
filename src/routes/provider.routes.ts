@@ -8,10 +8,6 @@ export const providerRoutes = Router();
 
 providerRoutes.post(
   "/apply",
-  upload.fields([
-    { name: "nidImage", maxCount: 1 },
-    { name: "certificate", maxCount: 1 },
-  ]),
   providerInputValidator,
   validateToken,
   applyToBeProvider,

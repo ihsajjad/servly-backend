@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { generateJWTToken, inputValidator, uploadProfile } from "../lib/utils";
+import { generateJWTToken, inputValidator, uploadFile } from "../lib/utils";
 import { UserType } from "../lib/data-types";
 import UserModel from "../models/user.model";
 import bcrypt from "bcryptjs";
@@ -21,7 +21,7 @@ export const createUser = async (req: Request, res: Response) => {
     };
 
     if (req.file) {
-      const avatarURL = await uploadProfile(req.file);
+      const avatarURL = await uploadFile(req.file);
       userData.avatar = avatarURL;
     }
 

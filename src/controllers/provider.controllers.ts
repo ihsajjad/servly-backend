@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import ProviderModel from "../models/provider.model";
-import { inputValidator, parseSkills, uploadProfile } from "../lib/utils";
+import { inputValidator, parseSkills, uploadFile } from "../lib/utils";
 
 export const applyToBeProvider = async (req: Request, res: Response) => {
   const isOk = inputValidator(req, res);
@@ -20,23 +20,6 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
       });
     }
 
-    const files = req.files as
-      | { [field: string]: Express.Multer.File[] }
-      | undefined;
-
-    const nidFile = files?.nidImage?.[0];
-    if (!nidFile) {
-      return res
-        .status(400)
-        .json({ success: false, message: "NID image is required" });
-    }
-    const certificateFile = files?.certificate?.[0];
-
-    const nidImageUrl = await uploadProfile(nidFile);
-    const certificateUrl = certificateFile
-      ? await uploadProfile(certificateFile)
-      : undefined;
-
     const profile = await ProviderModel.create({
       userId,
       bio: req.body.bio,
@@ -49,8 +32,8 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
       city: req.body.city,
       address: req.body.address,
       nidNumber: req.body.nidNumber,
-      nidImageUrl,
-      certificateUrl,
+      nidImageUrl: req.body.nidImageUrl,
+      certificateUrl: req.body.certificateUrl,
       status: "PENDING",
     });
 
