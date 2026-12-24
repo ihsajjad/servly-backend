@@ -100,11 +100,14 @@ export const currentUser = async (req: Request, res: Response) => {
 
 export const signOut = async (req: Request, res: Response) => {
   try {
-    // 🔥 3. Clear cookie
     res.clearCookie("auth_token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      domain:
+        process.env.NODE_ENV === "production"
+          ? process.env.ROOT_DOMAIN
+          : undefined,
       path: "/",
     });
 

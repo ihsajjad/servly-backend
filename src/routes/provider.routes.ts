@@ -1,10 +1,14 @@
 import { Router } from "express";
 import { providerInputValidator } from "../middlewares/inputValidator.middlewares";
-import { applyToBeProvider } from "../controllers/provider.controllers";
-import { upload } from "../lib/utils";
+import {
+  applyToBeProvider,
+  getAllProviders,
+} from "../controllers/provider.controllers";
 import { validateToken } from "../middlewares/validateToken.middleware";
 
 export const providerRoutes = Router();
+
+providerRoutes.get("/all-providers", validateToken, getAllProviders);
 
 providerRoutes.post(
   "/apply",

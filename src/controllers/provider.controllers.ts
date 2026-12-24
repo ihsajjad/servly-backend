@@ -2,6 +2,87 @@ import { Request, Response } from "express";
 import ProviderModel from "../models/provider.model";
 import { inputValidator, parseSkills, uploadFile } from "../lib/utils";
 
+const VALID_STATUS = ["PENDING", "VERIFIED", "REJECTED", "SUSPENDED"];
+const VALID_SORT_FIELDS = [
+  "createdAt",
+  "updatedAt",
+  "experienceYears",
+  "hourlyRate",
+  "ratingAvg",
+  "status",
+];
+
+export const getAllProviders = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== "ADMIN") {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    // ---- Read query params ----
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+
+    const search =
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const status = typeof req.query.status === "string" ? req.query.status : "";
+    const city =
+      typeof req.query.city === "string" ? req.query.city.trim() : "";
+    const sortBy =
+      typeof req.query.sortBy === "string" ? req.query.sortBy : "createdAt";
+    const sortOrder = req.query.sortOrder === "asc" ? 1 : -1;
+
+    // ---- Build filter ----
+    const filter: Record<string, unknown> = {};
+
+    if (status && VALID_STATUS.includes(status)) {
+      filter.status = status;
+    }
+    if (city) {
+      filter.city = { $regex: city, $options: "i" };
+    }
+    if (search) {
+      filter.$or = [
+        { bio: { $regex: search, $options: "i" } },
+        { skills: { $regex: search, $options: "i" } },
+        { nidNumber: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const sortField = VALID_SORT_FIELDS.includes(sortBy) ? sortBy : "createdAt";
+
+    // ---- Query ----
+    const [providers, total] = await Promise.all([
+      ProviderModel.find(filter)
+        .populate("userId", "name email avatar phone role")
+        .sort({ [sortField]: sortOrder })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      ProviderModel.countDocuments(filter),
+    ]);
+
+    const pages = Math.ceil(total / limit);
+
+    return res.status(200).json({
+      success: true,
+      message: "Providers fetched successfully",
+      data: {
+        data: providers,
+        page,
+        limit,
+        total,
+        pages,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal Server Error" });
+  }
+};
+
 export const applyToBeProvider = async (req: Request, res: Response) => {
   const isOk = inputValidator(req, res);
   if (!isOk) return;
@@ -33,7 +114,6 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
       certificateUrl: req.body.certificateUrl,
       status: "PENDING",
     });
-    console.log(profile);
 
     return res.status(201).json({
       success: true,
