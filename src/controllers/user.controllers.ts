@@ -133,6 +133,46 @@ export const createUser = async (req: Request, res: Response) => {
   }
 };
 
+export const changeUserRole = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== "ADMIN") {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const { userId, role } = req.body;
+
+    if (!VALID_ROLE.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid status. Must be one of: ${VALID_ROLE.join(", ")}`,
+      });
+    }
+
+    const updatedUser = await UserModel.findByIdAndUpdate(
+      userId,
+      { $set: { role } },
+      { new: true, runValidators: true },
+    ).lean();
+
+    if (!updatedUser) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Provider status updated to ${role}`,
+      data: updatedUser,
+    });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal Server Error" });
+  }
+};
+
 // user login
 export const loginUser = async (req: Request, res: Response) => {
   const isOk = inputValidator(req, res);

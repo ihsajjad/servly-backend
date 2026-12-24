@@ -4,6 +4,7 @@ import {
   userDataValidator,
 } from "../middlewares/inputValidator.middlewares";
 import {
+  changeUserRole,
   createUser,
   currentUser,
   getAllUsers,
@@ -28,3 +29,5 @@ userRoutes.post(
 
 userRoutes.post("/sign-in", loginDataValidator, loginUser);
 userRoutes.post("/sign-out", signOut);
+
+userRoutes.put("/change-role", validateToken, changeUserRole);
