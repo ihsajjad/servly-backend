@@ -139,7 +139,7 @@ async function setCookie(token: string, res: Response) {
     httpOnly: true,
     secure: isProd, // production → true | local → false
     sameSite: isProd ? "none" : "lax", // production → none | local → lax
-    domain: isProd ? process.env.BASE_CLIENT : "",
+    domain: isProd ? process.env.ROOT_DOMAIN : "",
     maxAge: expiresIn,
     path: "/",
   });
