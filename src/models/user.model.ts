@@ -7,6 +7,7 @@ const UserSchema = new mongoose.Schema<UserType>(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String },
+    isBlocked: { type: Boolean, default: false },
     role: {
       type: String,
       enum: ["CUSTOMER", "PROVIDER", "ADMIN"],

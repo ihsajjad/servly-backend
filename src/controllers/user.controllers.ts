@@ -4,6 +4,87 @@ import { UserType } from "../lib/data-types";
 import UserModel from "../models/user.model";
 import bcrypt from "bcryptjs";
 
+const VALID_ROLE = ["CUSTOMER", "PROVIDER", "ADMIN"];
+const VALID_SORT_FIELDS = [
+  "createdAt",
+  "updatedAt",
+  "name",
+  "email",
+  "role",
+  "isBlocked",
+];
+
+export const getAllUsers = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== "ADMIN") {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    // ---- Read query params ----
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+
+    const search =
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const role = typeof req.query.role === "string" ? req.query.role : "";
+    const isBlockedParam =
+      typeof req.query.isBlocked === "string" ? req.query.isBlocked : "";
+    const sortBy =
+      typeof req.query.sortBy === "string" ? req.query.sortBy : "createdAt";
+    const sortOrder = req.query.sortOrder === "asc" ? 1 : -1;
+
+    // ---- Build filter ----
+    const filter: Record<string, unknown> = {};
+
+    if (role && VALID_ROLE.includes(role)) {
+      filter.role = role;
+    }
+    if (isBlockedParam === "true" || isBlockedParam === "false") {
+      filter.isBlocked = isBlockedParam === "true";
+    }
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+        { phone: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const sortField = VALID_SORT_FIELDS.includes(sortBy) ? sortBy : "createdAt";
+
+    // ---- Query ----
+    const [users, total] = await Promise.all([
+      UserModel.find(filter)
+        .select("-password")
+        .sort({ [sortField]: sortOrder })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      UserModel.countDocuments(filter),
+    ]);
+
+    const pages = Math.ceil(total / limit);
+
+    return res.status(200).json({
+      success: true,
+      message: "Users fetched successfully",
+      data: {
+        data: users,
+        page,
+        limit,
+        total,
+        pages,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal Server Error" });
+  }
+};
+
 export const createUser = async (req: Request, res: Response) => {
   const isOk = inputValidator(req, res);
   if (!isOk) return;

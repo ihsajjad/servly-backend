@@ -6,6 +6,7 @@ import {
 import {
   createUser,
   currentUser,
+  getAllUsers,
   loginUser,
   signOut,
 } from "../controllers/user.controllers";
@@ -13,6 +14,8 @@ import { upload } from "../lib/utils";
 import { validateToken } from "../middlewares/validateToken.middleware";
 
 export const userRoutes = Router();
+
+userRoutes.get("/all-users", validateToken, getAllUsers);
 
 userRoutes.get("/me", validateToken, currentUser);
 

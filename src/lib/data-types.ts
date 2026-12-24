@@ -9,6 +9,7 @@ export type UserType = {
   email: string;
   password?: string;
   role: UserRoleType;
+  isBlocked: boolean;
 };
 
 export type ProviderApplicationInput = {
