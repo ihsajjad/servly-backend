@@ -15,16 +15,13 @@ import express from "express";
 import helmet from "helmet";
 import path from "path";
 import cookieParser from "cookie-parser";
-import { v2 as cloudinary } from "cloudinary";
 
 /* ROUTE IMPORTS*/
-import mongoose from "mongoose";
 import { userRoutes } from "./routes/user.routes";
 import { providerRoutes } from "./routes/provider.routes";
-import { uploadFileToCloudinary } from "./controllers/global.controllers";
-import { upload } from "./lib/utils";
-import { validateToken } from "./middlewares/validateToken.middleware";
 import { globalRoutes } from "./routes/global.routes";
+import { connectCloudinary } from "./config/cloudinary.config";
+import { dbConnect } from "./config/db.config";
 
 /* CONFIGURATIONS*/
 dotenv.config();
@@ -61,19 +58,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// MONGOOSE CONNECTION
-mongoose
-  .connect(process.env.MONGODB_URI as string, { dbName: process.env.DB_NAME })
-  .then(() => console.log(`DB is connected ${process.env.DB_NAME}`))
-  .catch((err) =>
-    console.error(`${process.env.DB_NAME} connection error:`, err),
-  );
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_SECRET_KEY,
-});
+dbConnect(); // CONNECT DB
+connectCloudinary(); //CONNECT CLOUDINARY
 
 /* ROUTES */
 app.use("/api/user", userRoutes);

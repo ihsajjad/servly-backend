@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, Document, Types } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 import { ProviderProfile } from "../lib/data-types";
 
 const ProviderSchema = new Schema<ProviderProfile>(
@@ -10,6 +10,12 @@ const ProviderSchema = new Schema<ProviderProfile>(
       unique: true,
     },
     bio: { type: String, trim: true, maxlength: 1000 },
+    categoryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+      unique: true,
+    },
     skills: {
       type: [String],
       required: true,
@@ -36,8 +42,9 @@ const ProviderSchema = new Schema<ProviderProfile>(
   { timestamps: true },
 );
 
-export const ProviderModel =
-  mongoose.models.ProviderProfile ||
-  model<ProviderProfile>("ProviderProfile", ProviderSchema);
+export const ProviderModel = model<ProviderProfile>(
+  "ProviderProfile",
+  ProviderSchema,
+);
 
 export default ProviderModel;

@@ -31,6 +31,7 @@ export type ProviderStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
 export interface ProviderProfile extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
+  categoryId: Types.ObjectId;
   bio?: string;
   skills: string[];
   experienceYears: number;
@@ -43,6 +44,15 @@ export interface ProviderProfile extends Document {
   status: ProviderStatus;
   ratingAvg: number;
   totalReviews: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ICategory extends Document {
+  _id: Types.ObjectId;
+  name: string;
+  slug: string;
+  icon?: string;
   createdAt: Date;
   updatedAt: Date;
 }
