@@ -91,6 +91,7 @@ export const createUser = async (req: Request, res: Response) => {
 
   try {
     const { name, email, password, avatar } = req.body;
+    console.log("Recieved Req: ", req.body);
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -101,11 +102,6 @@ export const createUser = async (req: Request, res: Response) => {
       role: "CUSTOMER",
     };
 
-    if (req.file) {
-      const avatarURL = await uploadFile(req.file);
-      userData.avatar = avatarURL;
-    }
-
     const isExist = await UserModel.findOne({ email });
     if (isExist) {
       return res
@@ -113,8 +109,17 @@ export const createUser = async (req: Request, res: Response) => {
         .json({ success: false, message: "Email is already in use!" });
     }
 
+    if (req.file) {
+      const avatarURL = await uploadFile(req.file);
+      userData.avatar = avatarURL;
+    }
+
+    console.log("Got the URL: ", userData.avatar);
+
     const newUser = new UserModel(userData);
     await newUser.save();
+
+    console.log("Created New User", newUser);
 
     // utils function to generate token
     const token = generateJWTToken(newUser.toObject());

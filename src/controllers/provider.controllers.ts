@@ -104,6 +104,7 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
     const profile = await ProviderModel.create({
       userId,
       bio: req.body.bio,
+      categoryId: req.body.categoryId,
       skills: parseSkills(req.body.skills),
       experienceYears: Number(req.body.experienceYears || "0"),
       hourlyRate: Number(req.body.hourlyRate || "0"),
