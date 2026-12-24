@@ -24,11 +24,8 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
       userId,
       bio: req.body.bio,
       skills: parseSkills(req.body.skills),
-      experienceYears: Number(req.body.experienceYears),
-      hourlyRate:
-        req.body.hourlyRate !== undefined && req.body.hourlyRate !== ""
-          ? Number(req.body.hourlyRate)
-          : undefined,
+      experienceYears: Number(req.body.experienceYears || "0"),
+      hourlyRate: Number(req.body.hourlyRate || "0"),
       city: req.body.city,
       address: req.body.address,
       nidNumber: req.body.nidNumber,
@@ -36,6 +33,7 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
       certificateUrl: req.body.certificateUrl,
       status: "PENDING",
     });
+    console.log(profile);
 
     return res.status(201).json({
       success: true,
