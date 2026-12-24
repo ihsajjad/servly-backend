@@ -125,3 +125,45 @@ export const applyToBeProvider = async (req: Request, res: Response) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+export const changeProviderStatus = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== "ADMIN") {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const { providerId, status } = req.body;
+
+    if (!VALID_STATUS.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid status. Must be one of: ${VALID_STATUS.join(", ")}`,
+      });
+    }
+
+    const updatedProvider = await ProviderModel.findByIdAndUpdate(
+      providerId,
+      { $set: { status } },
+      { new: true, runValidators: true },
+    )
+      .populate("userId", "name email avatar phone role")
+      .lean();
+
+    if (!updatedProvider) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Provider not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Provider status updated to ${status}`,
+      data: updatedProvider,
+    });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal Server Error" });
+  }
+};

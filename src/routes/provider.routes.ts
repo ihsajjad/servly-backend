@@ -2,6 +2,7 @@ import { Router } from "express";
 import { providerInputValidator } from "../middlewares/inputValidator.middlewares";
 import {
   applyToBeProvider,
+  changeProviderStatus,
   getAllProviders,
 } from "../controllers/provider.controllers";
 import { validateToken } from "../middlewares/validateToken.middleware";
@@ -16,3 +17,5 @@ providerRoutes.post(
   validateToken,
   applyToBeProvider,
 );
+
+providerRoutes.put("/change-status", validateToken, changeProviderStatus);
